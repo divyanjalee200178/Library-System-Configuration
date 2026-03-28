@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: user-service
+              uri: lb://USER-SERVICE
+              predicates:
+                - Path=/api/v1/users/**
+            - id: lending-server
+              uri: lb://LENDING-SERVER
+              predicates:
+                - Path=/api/v1/lendings/**
+            - id: book-server
+              uri: lb://BOOK-SERVICE
+              predicates:
+                - Path=/api/v1/books/**
+          default-filters:
+            - PreserveHostHeader
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins: "*"
+                allowed-methods: "*"
+                allowed-headers: "*"
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:9001/eureka
+  instance:
+    prefer-ip-address: true
